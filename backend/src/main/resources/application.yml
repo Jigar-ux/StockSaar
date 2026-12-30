@@ -1,0 +1,8 @@
+server:
+  address: 127.0.0.1
+  port: 8080
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/stocksaar}
+    username: ${DB_USER:stocksaar}
+    password: ${DB_PASSWORD:stocksaar}
