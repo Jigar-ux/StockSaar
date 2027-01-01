@@ -1,24 +1,22 @@
-"""StockSaar data job. Collectors are added in the next tasks."""
-import os
-
-import psycopg
+"""StockSaar data job. Keep it running; times are IST."""
 from apscheduler.schedulers.blocking import BlockingScheduler
 
-DB_URL = os.getenv("DB_URL", "postgresql://stocksaar:stocksaar@localhost:5432/stocksaar")
+import load_stocks
+from price_jobs import update_daily, update_quotes
 
 
-def heartbeat() -> None:
-    """Record a run so the database connection can be checked."""
-    with psycopg.connect(DB_URL) as conn:
-        conn.execute(
-            "INSERT INTO job_runs (source, started_at, finished_at, status) "
-            "VALUES ('heartbeat', now(), now(), 'SUCCESS')"
-        )
-    print("heartbeat recorded")
+def weekly_stock_load():
+    try:
+        load_stocks.main(load_stocks.download_list())
+    except SystemExit as e:  # the loader exits on a bad download
+        print(e)
 
 
 if __name__ == "__main__":
-    heartbeat()
-    scheduler = BlockingScheduler(timezone="Asia/Kolkata")
-    scheduler.add_job(heartbeat, "interval", minutes=30)
+    update_quotes()
+    scheduler = BlockingScheduler(timezone="Asia/Kolkata",
+                                  job_defaults={"coalesce": True, "misfire_grace_time": 3600})
+    scheduler.add_job(update_quotes, "cron", day_of_week="mon-fri", hour="9-15", minute="1,16,31,46")
+    scheduler.add_job(update_daily, "cron", day_of_week="mon-fri", hour=16, minute=30)
+    scheduler.add_job(weekly_stock_load, "cron", day_of_week="sat", hour=10)
     scheduler.start()

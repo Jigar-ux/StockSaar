@@ -51,3 +51,25 @@ Stock, date, reason, entry price, target, stop-loss, quantity, exit price, exit 
 Dark theme, version B (sidebar, violet accent) with a split view on the Stocks screen: stock list on the left, chart and latest news on the right. Stock detail, track record and data status use the version B screens.
 
 Mockups: https://claude.ai/artifact/CYh1nULjonrfXt6ehUFnM1
+
+## Additions after sign-off (approved by the owner)
+
+Database changes go in a new `V2` migration; `V1` stays unchanged.
+
+### Phase 1
+
+| ID | Requirement |
+| --- | --- |
+| S9 | Store exchange and instrument identifiers (ISIN) to distinguish NSE and BSE listings |
+| S10 | Keep adjusted and unadjusted prices clearly separate |
+| S11 | Flag missing sessions, invalid open/high/low/close values and suspicious volumes |
+| S12 | Match duplicate news by a hash of the normalised headline as well as the URL |
+| S13 | Record rows processed, failures and data freshness for each job |
+| S14 | Store estimated and actual transaction costs on track record entries and show results after them |
+| S15 | Collect splits, bonuses and dividends |
+
+### Phases 2 and 3
+
+- Account for corporate actions in historical analysis.
+- Prevent future information from leaking into historical recommendations.
+- Record confidence, evidence and target and stop-loss hit frequencies.

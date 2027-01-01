@@ -24,7 +24,7 @@ Assumed market: Indian equities on NSE and BSE, buying shares for delivery. Excl
 | F4 | Screen for candidates | Up to 3 ranked ideas a day, using the screening rules below |
 | F5 | Stock detail page | Business, financials, valuation, price history, news, upcoming events and risks |
 | F6 | Holding-period estimate | User picks 1 to 5 trading days and amount; app shows a probable range from similar past cases and the chance of hitting the stop-loss, after costs and tax |
-| F7 | Exit plan | Every idea has an entry range, target, expiry date and a stop-loss that aims to keep loss near 1% of the amount, including costs |
+| F7 | Exit plan | Every idea has an entry range, target, expiry date and a stop-loss based on how much the stock normally moves; the amount invested keeps planned loss within 1% of total capital, including costs |
 | F8 | Alerts | Web notification and email for target, stop-loss or important news; prices checked every 15 minutes in market hours |
 | F9 | Track record | Every past idea is kept, including losers, and compared with the index |
 
@@ -34,7 +34,7 @@ Numbers here are proposed starting points to test and adjust.
 
 - Platform: web app.
 - Stocks covered: Nifty 500 with average daily traded value of at least ₹25 crore.
-- Score: news 40%, price trend 30%, volume 30%.
+- Score: news 40%, price trend 30%, volume 30% (initial hypothesis to test).
 - Settings: total capital set by the owner, at most 20% per stock and 5 open positions.
 - Weekly loss limit: stop new ideas after a 3% fall in total capital in a week.
 - Trade journal: record actual buys and sells, and base alerts and real profit on them.
@@ -52,7 +52,7 @@ The score and loss settings are proposals to test.
 - Paper results: report all ideas and the 5-position portfolio. The success target uses the portfolio.
 - Weekly loss: count both sold and open positions.
 - Stale data: show the price time and pause price alerts when data is more than 30 minutes old in market hours.
-- Loss limit: a setting. Test 1%, 2% and 3% with the same rupees at risk before fixing it.
+- Loss limit: planned loss per idea is at most 1% of total capital, and across all open positions at most 3%.
 - Access: if the app is online, require login and back up data daily.
 
 ## User stories
@@ -99,8 +99,16 @@ This version is for the owner's personal use. If that changes: in India, giving 
 
 - Users: the owner only, for now.
 - Objective: rank ideas by the highest expected gain after costs, within the loss limit.
-- Loss limit: aim for about 1% of the amount in each idea. A price gap can cause a larger loss.
+- Loss limit: at most 1% of total capital per idea and 3% across open positions. A price gap can cause a larger loss.
 - Data source: Yahoo Finance for now.
+
+## Added safeguards
+
+- Each idea shows a probable return range after brokerage, taxes and slippage, with confidence, evidence and risks.
+- Show how often the target and stop-loss were hit historically; show "not enough data" when the sample is too small.
+- Record every idea, including skipped, expired and losing ones.
+- Test on unseen past data in phase 2, with no use of information from after each idea's date.
+- Paper trade in phase 3. Phase 4 is the final pass or fail check before real money.
 
 ## Sign-off
 
