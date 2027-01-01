@@ -1,13 +1,12 @@
-"""Download the Nifty 500 list, store daily prices and apply the liquidity rule.
+"""Load the Nifty 500 list, store daily prices and apply the liquidity rule.
 
-Usage: python load_stocks.py                 (downloads the list)
+Usage: python load_stocks.py                 (uses ind_nifty500list.csv in this folder)
        python load_stocks.py some_file.csv   (uses a file you already have)
 """
 import csv
 import math
 import sys
 import time
-import urllib.request
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -21,27 +20,8 @@ MIN_TRADED_VALUE = 25_00_00_000  # Rs 25 crore
 IST = ZoneInfo("Asia/Kolkata")
 
 
-LIST_URLS = [
-    "https://nsearchives.nseindia.com/content/indices/ind_nifty500list.csv",
-    "https://www.niftyindices.com/IndexConstituent/ind_nifty500list.csv",
-]
+# Download this file by hand in a browser: NSE's terms prohibit automated collection.
 LIST_FILE = Path(__file__).with_name("ind_nifty500list.csv")
-
-
-def download_list():
-    for url in LIST_URLS:
-        try:
-            request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(request, timeout=30) as response:
-                body = response.read()
-            if not body.lstrip(b"\xef\xbb\xbf").startswith(b"Company Name"):
-                raise ValueError("response is not the expected CSV")
-            LIST_FILE.write_bytes(body)
-            print(f"Downloaded the Nifty 500 list from {url}")
-            return LIST_FILE
-        except Exception as e:
-            print(f"Could not download from {url}: {e}")
-    sys.exit("Download failed. Get the CSV in a browser and pass its path to this script.")
 
 
 def read_list(path):
@@ -136,4 +116,4 @@ def main(path):
 if __name__ == "__main__":
     if len(sys.argv) > 2:
         sys.exit(__doc__)
-    main(sys.argv[1] if len(sys.argv) == 2 else download_list())
+    main(sys.argv[1] if len(sys.argv) == 2 else LIST_FILE)

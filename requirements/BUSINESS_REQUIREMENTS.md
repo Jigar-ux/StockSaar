@@ -19,7 +19,7 @@ Assumed market: Indian equities on NSE and BSE, buying shares for delivery. Excl
 | ID | Requirement | Done when |
 | --- | --- | --- |
 | F1 | Collect prices, volumes and corporate actions | Each figure shows its source and time |
-| F2 | Collect news and exchange filings | Includes NSE and BSE announcements, collected as their terms allow; each item is linked to a company, dated, de-duplicated and traceable |
+| F2 | Collect news | Yahoo Finance news; each item is linked to a company, dated, de-duplicated and traceable |
 | F3 | Rate news impact | Positive, negative or neutral, with reason and confidence |
 | F4 | Screen for candidates | Up to 3 ranked ideas a day, using the screening rules below |
 | F5 | Stock detail page | Business, financials, valuation, price history, news, upcoming events and risks |
@@ -113,3 +113,7 @@ This version is for the owner's personal use. If that changes: in India, giving 
 ## Sign-off
 
 Phase 1 (F1, F2, F5, F9) approved by the owner on 30 December 2026. Later phases remain draft.
+
+## Data collection limitation (approved by the owner)
+
+NSE and BSE announcements are out of scope. News comes from Yahoo Finance only. The Nifty 500 list is downloaded by hand.

@@ -5,7 +5,7 @@ Draft dated 30 December 2026. Implements business requirements F1, F2, F5 and F9
 ## Setup
 
 - Back end: Java with Spring Boot (screen APIs and track record)
-- Data job: Python with yfinance, run on a schedule with APScheduler (prices, corporate actions, financials, news and announcements)
+- Data job: Python with yfinance, run on a schedule with APScheduler (prices, corporate actions, financials, news)
 - Database: PostgreSQL
 - Front end: React
 - Runs on the owner's Mac first; login and daily backups are needed if it goes online.
@@ -18,7 +18,7 @@ The Python job writes market data and job status. Spring Boot reads that data an
 | --- | --- | --- | --- |
 | S1 | F1 | Stock list | Load the Nifty 500; weekly, keep stocks with a 20-day average daily traded value of at least ₹25 crore |
 | S2 | F1 | Prices and corporate actions | Store daily prices and corporate actions after market close; keep 3 years of history; refresh delayed prices every 15 minutes in market hours |
-| S3 | F2 | News and announcements | Collect Yahoo Finance news and NSE/BSE announcements every 30 minutes; store headline, link, source, publish time and company |
+| S3 | F2 | News and announcements | Collect Yahoo Finance news every 30 minutes; store headline, link, source, publish time and company |
 | S4 | F2 | Duplicates | Merge items with the same link or near-identical headline for the same company, keeping all source links |
 | S5 | F5 | Stock list screen | Search by name, filter by sector; show price, daily change and data time |
 | S6 | F5 | Stock detail screen | Show business summary, price chart, financials, valuation, news, upcoming events and risks |
@@ -37,13 +37,13 @@ Stock, date, reason, entry price, target, stop-loss, quantity, exit price, exit 
 ## Acceptance checks
 
 - A stock page shows prices and news with source and time.
-- The same announcement collected twice appears once.
+- The same news item collected twice appears once.
 - When a source fails, old data is marked stale.
 - Editing a track record entry keeps the previous version.
 
 ## Before development
 
-- Confirm that NSE, BSE and Yahoo terms allow the planned collection.
+- Confirm that Yahoo terms allow the planned collection.
 - Decide the source for business summaries, upcoming events and risks where Yahoo Finance has gaps.
 
 ## Approved screen design (30 December 2026)
@@ -73,3 +73,7 @@ Database changes go in a new `V2` migration; `V1` stays unchanged.
 - Account for corporate actions in historical analysis.
 - Prevent future information from leaking into historical recommendations.
 - Record confidence, evidence and target and stop-loss hit frequencies.
+
+## Data collection limitation (approved by the owner)
+
+NSE and BSE announcements are out of scope. News comes from Yahoo Finance only. The Nifty 500 list is downloaded by hand.
