@@ -46,9 +46,9 @@ Stock, date, reason, entry price, target, stop-loss, quantity, exit price, exit 
 - Confirm that Yahoo terms allow the planned collection.
 - Decide the source for business summaries, upcoming events and risks where Yahoo Finance has gaps.
 
-## Approved screen design (30 December 2026)
+## Approved screen design (version F)
 
-Dark theme, version B (sidebar, violet accent) with a split view on the Stocks screen: stock list on the left, chart and latest news on the right. Stock detail, track record and data status use the version B screens.
+Dark dashboard with a left menu: Dashboard, Stocks, Track record and Data status. The Dashboard shows Nifty 50, eligible stock count, closed entries, recorded performance (gross, net, return on total capital), open positions, latest news, eligible stocks and data health. No company logos.
 
 Mockups: https://claude.ai/artifact/CYh1nULjonrfXt6ehUFnM1
 

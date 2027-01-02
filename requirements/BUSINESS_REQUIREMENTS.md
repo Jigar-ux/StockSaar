@@ -117,3 +117,7 @@ Phase 1 (F1, F2, F5, F9) approved by the owner on 30 December 2026. Later phases
 ## Data collection limitation (approved by the owner)
 
 NSE and BSE announcements are out of scope. News comes from Yahoo Finance only. The Nifty 500 list is downloaded by hand.
+
+## Dashboard
+
+F10: a dashboard summarising Nifty 50, recorded performance, open positions, latest news and data health. Total capital is set by the owner.

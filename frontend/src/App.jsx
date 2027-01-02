@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import Track from './Track.jsx'
+import Dashboard, { Health, Icon, MarketStatus } from './Dashboard.jsx'
 
-const PAGES = ['Stocks', 'Stock detail', 'My track record', 'Data status']
+const PAGES = [['Dashboard', 'home'], ['Stocks', 'bars'], ['Track record', 'book'], ['Data status', 'db']]
 
 const money = v => (v == null ? 'not available' : '₹' + Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
 
@@ -76,9 +78,63 @@ function News({ symbol }) {
   )
 }
 
-function Stocks() {
+const number = (v, suffix = '') => (v == null ? 'not available' : Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2 }) + suffix)
+const crore = v => (v == null ? 'not available' : `₹${number(v / 1e7)} crore`)
+
+function Details({ symbol }) {
+  const [tab, setTab] = useState('News')
+  const { data, error } = useJson(`/api/stocks/${encodeURIComponent(symbol)}/details`)
+  const periods = Object.fromEntries((data?.financials ?? []).map(f => [f.period, JSON.parse(f.data)]))
+  const value = periods.valuation ?? {}
+  const events = periods.events ?? {}
+  const years = Object.keys(periods).filter(p => p.startsWith('FY'))
+  const risk = data?.risk ?? {}
+  const today = new Date().toISOString().slice(0, 10)
+  const ahead = d => (d && d >= today ? d : 'not available')
+
+  return (
+    <>
+      <div className="filters">
+        {['News', 'Financials', 'Events', 'Risks', 'About'].map(t => <button key={t} className={t === tab ? 'active' : ''} onClick={() => setTab(t)}>{t}</button>)}
+      </div>
+      {tab === 'News' && <News symbol={symbol} />}
+      {tab !== 'News' && !data && <p>{error ? `Could not load details: ${error}` : 'Loading…'}</p>}
+      {data && tab === 'Financials' && (
+        <>
+          <p>Market value: {crore(value.marketCap)}<br />Price to earnings: {number(value.trailingPE)}<br />Price to book: {number(value.priceToBook)}<br />
+            Return on equity: {number(value.returnOnEquity == null ? null : value.returnOnEquity * 100, '%')}<br />Debt to equity: {number(value.debtToEquity, '%')}</p>
+          <div className="scroll"><table>
+            <thead><tr><th>Year ending</th><th>Revenue</th><th>Net profit</th></tr></thead>
+            <tbody>{years.map(y => <tr key={y}><td>{y.slice(2)}</td><td>{crore(periods[y].revenue)}</td><td>{crore(periods[y].netIncome)}</td></tr>)}</tbody>
+          </table></div>
+          {!years.length && <p>Annual results not available.</p>}
+          <small>Source: Yahoo Finance. Check figures against company filings.</small>
+        </>
+      )}
+      {data && tab === 'Events' && (
+        <>
+          <p>Next results date: {ahead(events.earningsDate)}<br />Next ex-dividend date: {ahead(events.exDividendDate)}</p>
+          <h3>Recent dividends and splits</h3>
+          {data.actions.map(a => <p key={a.actionType + a.exDate}>{a.exDate} · {a.actionType === 'SPLIT' ? `Split or bonus, ratio ${number(a.value)}` : `Dividend ${money(a.value)}`}</p>)}
+          {!data.actions.length && <p>None recorded.</p>}
+        </>
+      )}
+      {data && tab === 'Risks' && (
+        <>
+          <p>Average daily price move, last 20 sessions: {number(risk.averageMove, '%')}<br />
+            Below one-year high: {risk.yearHigh && risk.lastClose ? number((1 - risk.lastClose / risk.yearHigh) * 100, '%') : 'not available'}<br />
+            Price data problems recorded: {risk.dataIssues}</p>
+          <small>These are facts from past prices, not a full risk assessment.</small>
+        </>
+      )}
+      {data && tab === 'About' && <p>{data.summary || 'Business summary not available.'}</p>}
+    </>
+  )
+}
+
+function Stocks({ initialSearch }) {
   const { data: stocks, error } = useJson('/api/stocks')
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState(initialSearch)
   const [sector, setSector] = useState('')
   const [symbol, setSymbol] = useState('')
 
@@ -117,8 +173,7 @@ function Stocks() {
             <p>{selected.sector} · Yahoo Finance · {selected.priceTime ? `${time(selected.priceTime)} IST` : 'time not available'}
               {selected.priceTime && isStale(selected.priceTime) && <span className="warn"> · ⚠ stale</span>}</p>
             <Chart symbol={selected.symbol} />
-            <h3>Latest news</h3>
-            <News key={selected.symbol} symbol={selected.symbol} />
+            <Details key={selected.symbol} symbol={selected.symbol} />
           </section>
         ) : <section>No stocks match your search.</section>}
       </div>
@@ -127,18 +182,31 @@ function Stocks() {
 }
 
 export default function App() {
-  const [page, setPage] = useState(PAGES[0])
+  const [page, setPage] = useState('Dashboard')
+  const [query, setQuery] = useState('')
   return (
     <div className="app">
       <nav>
-        <strong>StockSaar</strong>
-        {PAGES.map(p => (
-          <button key={p} className={p === page ? 'active' : ''} onClick={() => setPage(p)}>{p}</button>
+        <div className="brand">
+          <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#7c3aed" /><path d="M8 27 L15 19 L20 22 L28 11 M21 10 H29 V18" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <div><strong>StockSaar</strong><small>Investment research</small></div>
+        </div>
+        {PAGES.map(([name, icon]) => (
+          <button key={name} className={name === page ? 'active' : ''} onClick={() => { setQuery(''); setPage(name) }}><Icon name={icon} />{name}</button>
         ))}
       </nav>
       <main>
+        <header>
+          <MarketStatus />
+          <form onSubmit={e => { e.preventDefault(); setQuery(new FormData(e.target).get('q')); setPage('Stocks') }}>
+            <input name="q" aria-label="Search company or symbol" placeholder="Search company or symbol, then Enter" />
+          </form>
+        </header>
         <h1>{page}</h1>
-        {page === 'Stocks' ? <Stocks /> : <p>Not built yet.</p>}
+        {page === 'Dashboard' && <Dashboard go={setPage} />}
+        {page === 'Stocks' && <Stocks key={query} initialSearch={query} />}
+        {page === 'Track record' && <Track />}
+        {page === 'Data status' && <Health />}
       </main>
     </div>
   )

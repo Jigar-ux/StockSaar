@@ -69,7 +69,29 @@ def finish_run(conn, run_id, done, failed, as_of=None, error=None):
         ("FAILED" if failed or error else "SUCCESS", done, failed, as_of, error, run_id))
 
 
+def update_index():
+    """Nifty 50 for the dashboard."""
+    bars = retry(lambda: yf.Ticker("^NSEI").history(period="10d", interval="15m"))["Close"].dropna()
+    daily = retry(lambda: yf.Ticker("^NSEI").history(period="1mo", interval="1d"))["Close"].dropna()
+    start = bars.index[-1].to_pydatetime().astimezone(IST)
+    value = float(bars.iloc[-1])
+    previous = daily[[d.date() < start.date() for d in daily.index]]
+    change = (value / float(previous.iloc[-1]) - 1) * 100 if len(previous) else None
+    with psycopg.connect(DB_URL, autocommit=True) as conn:
+        conn.execute(
+            """INSERT INTO index_quotes (name, value, change_pct, price_time, trend)
+               VALUES ('NIFTY50', %s, %s, %s, %s)
+               ON CONFLICT (name) DO UPDATE SET value = EXCLUDED.value,
+                 change_pct = EXCLUDED.change_pct, price_time = EXCLUDED.price_time, trend = EXCLUDED.trend""",
+            (value, change, min(start + timedelta(minutes=15), datetime.now(IST)),
+             ",".join(f"{v:.2f}" for v in daily)))
+
+
 def update_quotes():
+    try:
+        update_index()
+    except Exception as e:
+        print(f"Nifty 50 failed: {e}")
     with psycopg.connect(DB_URL, autocommit=True) as conn:
         stocks = conn.execute("SELECT id, symbol FROM stocks WHERE is_eligible").fetchall()
         if not stocks:
